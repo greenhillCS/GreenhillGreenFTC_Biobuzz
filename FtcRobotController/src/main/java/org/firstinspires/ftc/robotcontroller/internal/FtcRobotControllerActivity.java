@@ -63,6 +63,10 @@ import android.widget.TextView;
 
 import com.google.blocks.ftcrobotcontroller.ProgrammingWebHandlers;
 import com.google.blocks.ftcrobotcontroller.runtime.BlocksOpMode;
+import com.pedropathing.algorithm.ForesightConfig;
+import com.pedropathing.controllers.Controller;
+import com.pedropathing.math.Matrix;
+import com.pedropathing.math.Vector2D;
 import com.qualcomm.ftccommon.ClassManagerFactory;
 import com.qualcomm.ftccommon.FtcAboutActivity;
 import com.qualcomm.ftccommon.FtcEventLoop;
@@ -835,7 +839,55 @@ public class FtcRobotControllerActivity extends Activity
       motionDetection = null;
     }
   }
+    public static ForesightConfig foresightConfig = new ForesightConfig(
 
+            c -> {
+
+              Controller primaryTranslationalForward = Controller.proportional(0.2126167087406594);
+
+              Controller secondaryTranslationalForward = Controller.proportional(0.07855619265658352);
+
+              Controller primaryTranslationalLateral = Controller.proportional(0.38531373727307106);
+
+              Controller secondaryTranslationalLateral = Controller.proportional(0.14236313014971988);
+
+
+
+              c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+
+              c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+
+
+
+              c.coast.set(Controller.proportionalFeedforward(0.01765081200816073));
+
+              c.brake.set(Controller.proportionalFeedforward(0.01500319020693662));
+
+
+
+              c.headingFeedback.set(Controller.proportional(2.635937578544359));
+
+              c.headingBrakeCoefficients.set(Vector2D.cartesian(0.0383479635209067, 0.010127241507697718));
+
+
+
+              c.linearBrakeCoefficients.set(Matrix.diag(0.03252461433584088, 0.014741132589432791));
+
+              c.quadraticBrakeCoefficients.set(Matrix.diag(0.003213433530608566, 0.003694415273830445));
+
+
+
+              c.maxAchievableForwardVelocity.set(61.12374403385669);
+
+              c.maxAchievableStrafeVelocity.set(50.38787150838425);
+
+              c.naturalForwardDeceleration.set(32.440675513706616);
+
+              c.naturalStrafeDeceleration.set(53.336187063340894);
+
+            }
+
+    );
   @Override
   public void onUserInteraction() {
     if (wifiMuteStateMachine != null) {
