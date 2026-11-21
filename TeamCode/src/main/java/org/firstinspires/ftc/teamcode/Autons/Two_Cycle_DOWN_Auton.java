@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Autons;
 
 import com.pedropathing.api.Paths;
 
@@ -12,39 +12,37 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
 
-@Autonomous(name = "Ballsy_Auton_A", group = "Autonomous")
-public class Ballsy_Auton_A extends LinearOpMode {
+@Disabled
+@Autonomous(name = "Two_Cycle_DOWN_Auton", group = "Autonomous")
+public class Two_Cycle_DOWN_Auton extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(55.7628, 9.7, -90);
-    private final Pose path1 = poseFactory.of(8.8989, 7.9307, -90);
-    private final Pose path1Control1 = poseFactory.of(34.3896, 40.5975, 0);
-    private final Pose point2Start = poseFactory.of(8.8989, 7.9307, -90);
-    private final Pose point2 = poseFactory.of(52.6404, 130.1149, 105);
-    private final Pose point2Control1 = poseFactory.of(35.5248, 131.1406, 0);
-    private final Pose point3Start = poseFactory.of(52.6404, 130.1149, 105);
-    private final Pose point3 = poseFactory.of(10.3643, 46.7523, 180);
-    private final Pose point4Start = poseFactory.of(10.3643, 46.7523, 180);
-    private final Pose point4 = poseFactory.of(55.7412, 10.7677, -90);
-    private final Pose point5Start = poseFactory.of(55.7412, 10.7677, -90);
-    private final Pose point5 = poseFactory.of(12.0304, 107.8613, 0);
-    private final Pose point5Control1 = poseFactory.of(15.8376, 50.4816, 0);
+    private final Pose start = poseFactory.of(63.5, 132.7, 90);
+    private final Pose path1 = poseFactory.of(47.5963, 130.4848, 90);
+    private final Pose path1Control1 = poseFactory.of(59.6565, 122.1541, 0);
+    private final Pose path1Control2 = poseFactory.of(47.0385, 121.0369, 0);
+    private final Pose point2 = poseFactory.of(60.4607, 132.2295, 90);
+    private final Pose point2Control1 = poseFactory.of(46.451, 121.2673, 0);
+    private final Pose point2Control2 = poseFactory.of(59.6437, 121.8892, 0);
+    private final Pose point3Start = poseFactory.of(60.4607, 132.2295, 90);
+    private final Pose point3 = poseFactory.of(9.8997, 121.4005, 0);
+    private final Pose point3Control1 = poseFactory.of(57.0506, 117.7721, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
                 follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4()),
-                follow(follower, path5())
+                follow(follower, path3())
         );
     }
 
@@ -59,6 +57,7 @@ public class Ballsy_Auton_A extends LinearOpMode {
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
+            Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
             follower.update();
             Scheduler.execute();
 
@@ -76,22 +75,14 @@ public class Ballsy_Auton_A extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.curve(start, path1Control1, path1Control2, path1).constant(path1);
     }
 
     public Path path2() {
-        return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
+        return Paths.curve(path1, point2Control1, point2Control2, point2).constant(point2);
     }
 
     public Path path3() {
-        return Paths.line(point3Start, point3).linear(point3Start, point3);
-    }
-
-    public Path path4() {
-        return Paths.line(point4Start, point4).linear(point4Start, point4);
-    }
-
-    public Path path5() {
-        return Paths.curve(point5Start, point5Control1, point5).linear(point5Start, point5);
+        return Paths.curve(point3Start, point3Control1, point3).linear(point3Start, point3);
     }
 }
