@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.HelperClasses;
 
 public class TPS_RPM_Solver {
 
