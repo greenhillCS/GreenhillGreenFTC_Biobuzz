@@ -1,18 +1,16 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.HelperClasses;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-
 public class TejPathClass {
     private Follower follower;
     private Gamepad gamepad;
     private double wallBuffer = 3; //Inches
-    private Pose leftPos = new Pose(66, 126 - wallBuffer, Math.toRadians(90));
-    private Pose rightPos = new Pose(55.7628, Constants.robotFrontDepth + wallBuffer, Math.toRadians(-90));
-    private Pose resetPos = new Pose(Constants.robotWidth / 2, Constants.robotFrontDepth, Math.toRadians(-90));
+    private Pose leftPos = new Pose(62, 126, Math.toRadians(90));
+    private Pose rightPos = new Pose(54, 13.7, Math.toRadians(-90));
+    private Pose resetPos = new Pose(8.4, 9.7, Math.toRadians(-90));
 
     public TejPathClass(Follower follower, Gamepad gamepad){
         this.follower = follower;
