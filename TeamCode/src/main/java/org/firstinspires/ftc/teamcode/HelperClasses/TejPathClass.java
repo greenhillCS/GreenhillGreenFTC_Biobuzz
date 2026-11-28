@@ -8,8 +8,14 @@ public class TejPathClass {
     private Follower follower;
     private Gamepad gamepad;
     private double wallBuffer = 3; //Inches
-    private Pose leftPos = new Pose(62, 126, Math.toRadians(90));
-    private Pose rightPos = new Pose(54, 13.7, Math.toRadians(-90));
+
+    private boolean offAngle = true;
+    private Pose leftPosOffAngle = new Pose(33, 118, Math.toRadians(133));
+    private Pose rightPosOffAngle = new Pose(34, 22, Math.toRadians(237));
+
+    private Pose leftPos = new Pose(62, 125.5, Math.toRadians(90));
+    private Pose rightPos = new Pose(54.5, 13.7, Math.toRadians(-90));
+
     private Pose resetPos = new Pose(8.4, 9.7, Math.toRadians(-90));
 
     public TejPathClass(Follower follower, Gamepad gamepad){
@@ -24,10 +30,18 @@ public class TejPathClass {
             follower.hold(resetPos);
         } else if (gamepad.rightBumperWasPressed()) {// Back Waypoint
             follower.idle();
-            follower.hold(rightPos);
+            if(offAngle){
+                follower.hold(rightPosOffAngle);
+            }else{
+                follower.hold(rightPos);
+            }
         } else if (gamepad.leftBumperWasPressed()) {// Front Waypoint
             follower.idle();
-            follower.hold(leftPos);
+            if(offAngle){
+                follower.hold(leftPosOffAngle);
+            }else{
+                follower.hold(leftPos);
+            }
         }
     }
 }
