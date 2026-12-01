@@ -1,32 +1,26 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.TeleOps;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.HelperClasses.TejToolClass;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
 
 
-@TeleOp(name="TejTeleop", group="Linear OpMode")
+@TeleOp(name="TestPIDTeleop", group="Linear OpMode")
 
-public class TejTeleop extends LinearOpMode {
+public class TestPIDTeleOp extends LinearOpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private Follower follower;
 
-    private Pose robotPose;
-
     private TejToolClass tools;
-    private TejPathClass path;
 
 
     @Override
@@ -38,8 +32,10 @@ public class TejTeleop extends LinearOpMode {
         follower.setPose(Position_Storage.pos);
         follower.update();
 
+        FtcDashboard dashboard = FtcDashboard.getInstance();
+        telemetry = dashboard.getTelemetry();
+
         tools = new TejToolClass(hardwareMap, gamepad1, telemetry);
-        path = new TejPathClass(follower, gamepad1);
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
@@ -51,10 +47,7 @@ public class TejTeleop extends LinearOpMode {
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
 
-            Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
-
-
-            tools.update1();
+            tools.updatePID();
 
             ManualDrive.driveOrHold(
                     follower,
@@ -62,17 +55,17 @@ public class TejTeleop extends LinearOpMode {
                     -gamepad1.left_stick_x,
                     -gamepad1.right_stick_x
             );
-
-            path.update();
-
             follower.update();
 
-            robotPose = follower.pose();
+            // Show the elapsed game time and wheel power.
+            Pose robotPose = follower.pose();
 
             telemetry.addData("Robot X", robotPose.x());
             telemetry.addData("Robot Y", robotPose.y());
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
             telemetry.addData("Status", "Run Time: " + runtime.toString());
+            telemetry.addData("Velocity", tools.getVelo());
+            telemetry.addData("Time", runtime);
 
             telemetry.update();
         }

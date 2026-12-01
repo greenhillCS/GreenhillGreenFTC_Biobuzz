@@ -1,31 +1,26 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.TeleOps;
 
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.HelperClasses.TejPathClass;
+import org.firstinspires.ftc.teamcode.HelperClasses.TejToolClass;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
 
 
-@TeleOp(name="TestPathTeleop", group="Linear OpMode")
-@Disabled
-public class TestPathTeleOp extends LinearOpMode {
+@TeleOp(name="TejTeleop", group="Linear OpMode")
+
+public class TejTeleop extends LinearOpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private Follower follower;
-    private Pose robotPose;
 
-    enum STATES {
-        DRIVING,
-        SHOOTING
-    }
-    STATES state = STATES.DRIVING;
+    private Pose robotPose;
 
     private TejToolClass tools;
     private TejPathClass path;
@@ -55,35 +50,20 @@ public class TestPathTeleOp extends LinearOpMode {
 
             Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
 
-            switch(follower.mode()) {
-                case MANUAL:
-                case IDLE:
-                case HOLD:
-                    tools.update1();
 
-                    DrivePowers powers = ManualDrive.fieldCentric(
-                            -gamepad1.left_stick_y,
-                            -gamepad1.left_stick_x,
-                            -gamepad1.right_stick_x,
-                            follower.pose().heading()
-                    );
-                    ManualDrive.driveOrHold(follower, powers);
-//                    ManualDrive.driveOrHold(
-//                            follower,
-//                            -gamepad1.left_stick_y,
-//                            -gamepad1.left_stick_x,
-//                            -gamepad1.right_stick_x
-//                    );
+            tools.update1();
 
-                    path.update();
+            ManualDrive.driveOrHold(
+                    follower,
+                    -gamepad1.left_stick_y * 3,
+                    -gamepad1.left_stick_x * 3,
+                    -gamepad1.right_stick_x * 3
+            );
 
-                    follower.update();
-                    break;
-                case FOLLOW:
-                    follower.update();
-                    break;
-            }
-            // Show the elapsed game time and wheel power.
+            path.update();
+
+            follower.update();
+
             robotPose = follower.pose();
 
             telemetry.addData("Robot X", robotPose.x());

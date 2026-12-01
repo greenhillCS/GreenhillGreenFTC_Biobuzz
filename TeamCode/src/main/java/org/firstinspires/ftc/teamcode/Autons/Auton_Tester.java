@@ -1,5 +1,4 @@
-package org.firstinspires.ftc.teamcode;
-import static com.pedropathing.api.Paths.*;
+package org.firstinspires.ftc.teamcode.Autons;
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -11,29 +10,27 @@ import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
 
-@Autonomous(name = "Two_Cycle_UP_Auton", group = "Autonomous")
-public class Two_Cycle_UP_Auton extends LinearOpMode {
+@Autonomous(name = "Auton_Tester", group = "Autonomous")
+public class Auton_Tester extends LinearOpMode {
     private Follower follower;
 
-    // Hardware components for mechanism
-    private TejToolClass tools;
+    // Hardware components for mechanisms
+    private Servo gate = null;
+    private DcMotor intake = null;
+    private DcMotorEx shooter = null;
 
     //Shooter constants
-    private int shooterVelocity = 1880;
+    private int shooterVelocity = 2100;
     private int PreShootInterval = 300;
     private int PostShootInterval = 150;
 
@@ -44,7 +41,7 @@ public class Two_Cycle_UP_Auton extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
 
-    private final Pose start = poseFactory.of(55.7628, 9.7, 270);
+    private final Pose start = poseFactory.of(54.549, 9.5, 270);
     private final Pose point1 = poseFactory.of(10.8266, 23.809, 270);
     private final Pose point1Control1 = poseFactory.of(49.7408, 20.0226, 0);
     private final Pose point2Start = poseFactory.of(10.8266, 23.809, 270);
@@ -54,53 +51,64 @@ public class Two_Cycle_UP_Auton extends LinearOpMode {
     private final Pose point3Control1 = poseFactory.of(49.748, 23.5056, 0);
     private final Pose point3Control2 = poseFactory.of(9.9093, 125.6709, 0);
     private final Pose point4Start = poseFactory.of(61, 120, 90);
-    private final Pose point4 = poseFactory.of(61, 122, 92);
+    private final Pose point4 = poseFactory.of(61, 131.5, 92);
     private final Pose point5Start = poseFactory.of(61, 131.5, 90);
-    private final Pose point5 = poseFactory.of(15, 121.2961, 0);
+    private final Pose point5 = poseFactory.of(10.553, 121.2961, 0);
     private final Pose point5Control1 = poseFactory.of(61.0915, 110.2994, 0);
     private final Pose point5Control2 = poseFactory.of(25.1581, 120.5923, 0);
     private final Pose point5Control3 = poseFactory.of(34.5963, 115.5136, 0);
     // Mechanism state helper methods with state tracking
+    private void setIdle() {
+        robotState = "IDLE";
+        gate.setPosition(0);
+        intake.setPower(0.0);
+        shooter.setVelocity(shooterVelocity);
+    }
+    private void setComplete() {
+        robotState = "Complete";
+        gate.setPosition(0);
+        intake.setPower(0.0);
+        shooter.setPower(0.0);
+    }
 
     // Autonomous routine using Ivy Command Groups matching your requirements
     public Command autoRoutine() {
         return sequential(
                 // SHOOT then Follow Path 1
-                instant(() -> tools.shooterOn()),
+                instant(() -> shooter.setVelocity(shooterVelocity)),
                 waitMs(5000),
 
-                instant(() -> tools.gateOpen()),
+                instant(() -> gate.setPosition(1)),
                 waitMs(2000),
-                instant(() -> tools.gateClose()),
+                instant(() -> gate.setPosition(0)),
 
                 // Follow Path 2 while INTAKE is active
                 waitMs(500),
-                instant(() -> tools.intakeOn()),
+                instant(() -> intake.setPower(1)),
                 follow(follower, path1()),
                 follow(follower, path2()),
 
                 // Follow Path 3 and Path 4
                 waitMs(2000),
                 follow(follower, path3()),
-                instant(() -> tools.intakeOff()),
                 follow(follower, path4()),
 
                 // SHOOT again
-                instant(() -> tools.shooterOn()),
+                instant(() -> shooter.setVelocity(shooterVelocity)),
                 waitMs(2000),
 
-                instant(() -> tools.gateOpen()),
+                instant(() -> gate.setPosition(1)),
                 waitMs(2000),
-                instant(() -> tools.gateClose()),
+                instant(() -> gate.setPosition(0)),
 
                 waitMs(500),
 
                 // Follow Path 5
-                instant(() -> tools.idle()),
+                instant(this::setIdle),
                 follow(follower, path5()),
 
                 // Turn off everything once the final path completes
-                instant(() -> tools.off())
+                instant(this::setComplete)
         );
     }
 
@@ -109,12 +117,18 @@ public class Two_Cycle_UP_Auton extends LinearOpMode {
         Scheduler.reset();
 
         // Hardware mapping
-        tools = new TejToolClass(hardwareMap, gamepad1, telemetry);
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        gate = hardwareMap.get(Servo.class, "gate");
 
+        intake.setDirection(DcMotor.Direction.FORWARD);
+        shooter.setDirection(DcMotor.Direction.FORWARD);
 
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+
+        gate.setPosition(0);
 
         waitForStart();
 
@@ -122,7 +136,6 @@ public class Two_Cycle_UP_Auton extends LinearOpMode {
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
-            Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
             follower.update();
             Scheduler.execute();
 
