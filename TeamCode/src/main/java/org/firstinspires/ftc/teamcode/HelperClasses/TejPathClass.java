@@ -10,8 +10,8 @@ public class TejPathClass {
     private double wallBuffer = 3; //Inches
 
     private boolean offAngle = true;
-    private Pose leftPosOffAngle = new Pose(33, 118, Math.toRadians(133));
-    private Pose rightPosOffAngle = new Pose(36, 22, Math.toRadians(237));
+    private Pose leftPosOffAngle = new Pose(36, 118, Math.toRadians(133));
+    private Pose rightPosOffAngle = new Pose(34, 22, Math.toRadians(237));
 
     private Pose leftPos = new Pose(62, 125.5, Math.toRadians(90));
     private Pose rightPos = new Pose(54.5, 13.7, Math.toRadians(-90));
