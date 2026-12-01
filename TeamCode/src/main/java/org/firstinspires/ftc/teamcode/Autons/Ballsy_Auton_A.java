@@ -17,6 +17,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.HelperClasses.TejToolClass;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Ballsy_Auton_A", group = "Autonomous")
