@@ -19,6 +19,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.HelperClasses.TejToolClass;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
 
 @Autonomous(name = "Ballsy_Auton_A", group = "Autonomous")
 public class Ballsy_Auton_A extends LinearOpMode {
@@ -34,10 +35,11 @@ public class Ballsy_Auton_A extends LinearOpMode {
     private final Pose path1Control1 = poseFactory.of(34.3896, 40.5975, 0);
     private final Pose path1Control2 = poseFactory.of(8.5531, 47.2267, 0);
     private final Pose point2Start = poseFactory.of(8.6, 9.7, -90);
-    private final Pose point2 = poseFactory.of(48.8303, 130.6404, 105);
-    private final Pose point2Control1 = poseFactory.of(24.0944, 126.6735, 0);
-    private final Pose point2Control2 = poseFactory.of(59.1732, 107.9423, 0);
-    private final Pose point3Start = poseFactory.of(48.8303, 130.6404, 105);
+    private final Pose point2 = poseFactory.of(49.6186, 129.9835, 105);
+    private final Pose point2Control1 = poseFactory.of(34.7365, 33.654, 0);
+    private final Pose point2Control2 = poseFactory.of(12.138, 113.8545, 0);
+    private final Pose point2Control3 = poseFactory.of(58.2562, 110.6875, 0);
+    private final Pose point3Start = poseFactory.of(49.6186, 129.9835, 105);
     private final Pose point3 = poseFactory.of(14.3058, 46.7523, 180);
     private final Pose point3Control1 = poseFactory.of(25.5212, 107.7344, 0);
     private final Pose point3Control2 = poseFactory.of(30.5138, 43.8164, 0);
@@ -47,27 +49,26 @@ public class Ballsy_Auton_A extends LinearOpMode {
     private final Pose point5 = poseFactory.of(12.0304, 107.8613, 0);
     private final Pose point5Control1 = poseFactory.of(15.8376, 50.4816, 0);
 
-
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 instant(() -> tools.shooterOn()),
-                waitMs(1500),
+                waitMs(3000),
                 instant(() -> tools.gateOpen()),
                 waitMs(1500),
                 instant(() -> tools.gateClose()),
 
                 instant(() -> tools.intakeOn()),
                 follow(follower, path1()),
-                waitMs(1000),
+                waitMs(1400),
                 instant(() -> tools.intakeOff()),
 
-                parallel(instant(()->tools.flowerDown()), follow(follower, path2())),
-                waitMs(500),
+                parallel(instant(() -> tools.flowerDown()), follow(follower, path2())),
+                waitMs(1000),
                 instant(() -> tools.gateOpen()),
-                waitMs(1500),
+                waitMs(2000),
                 instant(() -> tools.intakeOn()),
-                waitMs(1500),
+                waitMs(2000),
                 instant(() -> tools.gateClose()),
 
                 follow(follower, path3()),
@@ -76,7 +77,7 @@ public class Ballsy_Auton_A extends LinearOpMode {
                 instant(() -> tools.intakeOff()),
                 waitMs(1000),
                 instant(() -> tools.gateOpen()),
-                waitMs(1000),
+                waitMs(2000),
                 follow(follower, path5()),
                 instant(() -> tools.shooterOff())
         );
@@ -94,6 +95,8 @@ public class Ballsy_Auton_A extends LinearOpMode {
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
+            Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
+
             follower.update();
             Scheduler.execute();
 
@@ -115,7 +118,7 @@ public class Ballsy_Auton_A extends LinearOpMode {
     }
 
     public Path path2() {
-        return Paths.curve(point2Start, point2Control1, point2Control2, point2).linear(point2Start, point2);
+        return Paths.curve(point2Start, point2Control1, point2Control2, point2Control3, point2).linear(point2Start, point2);
     }
 
     public Path path3() {
