@@ -11,7 +11,7 @@ public class TejPathClass {
 
     private boolean offAngle = true;
     private Pose leftPosOffAngle = new Pose(33, 118, Math.toRadians(133));
-    private Pose rightPosOffAngle = new Pose(34, 22, Math.toRadians(237));
+    private Pose rightPosOffAngle = new Pose(36, 22, Math.toRadians(237));
 
     private Pose leftPos = new Pose(62, 125.5, Math.toRadians(90));
     private Pose rightPos = new Pose(54.5, 13.7, Math.toRadians(-90));
@@ -28,7 +28,9 @@ public class TejPathClass {
             follower.idle();
             follower.setPose(resetPos);
             follower.hold(resetPos);
-        } else if (gamepad.rightBumperWasPressed()) {// Back Waypoint
+        }else if (gamepad.dpadRightWasPressed()){
+            offAngle = !offAngle;
+        }else if (gamepad.rightBumperWasPressed()) {// Back Waypoint
             follower.idle();
             if(offAngle){
                 follower.hold(rightPosOffAngle);
