@@ -11,9 +11,9 @@ public class TejPathClass {
 
     private boolean offAngle = true;
     private Pose leftPosOffAngle = new Pose(37, 117, Math.toRadians(133));
-    private Pose rightPosOffAngle = new Pose(35, 23, Math.toRadians(237));
+    private Pose rightPosOffAngle = new Pose(34, 23, Math.toRadians(237));
 
-    private Pose leftPos = new Pose(66, 122, Math.toRadians(90));
+    private Pose leftPos = new Pose(66, 123, Math.toRadians(90));
     private Pose rightPos = new Pose(54.5, 13.7, Math.toRadians(-90));
 
     private Pose resetPos = new Pose(8.4, 9.7, Math.toRadians(-90));
