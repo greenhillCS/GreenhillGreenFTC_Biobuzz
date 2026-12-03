@@ -35,24 +35,28 @@ public class Ballsy_Auton_A extends LinearOpMode {
     private final Pose path1Control1 = poseFactory.of(34.3896, 40.5975, 0);
     private final Pose path1Control2 = poseFactory.of(8.5531, 47.2267, 0);
     private final Pose point2Start = poseFactory.of(8.6, 9.7, -90);
-    private final Pose point2 = poseFactory.of(49.75, 128.8011, 105);
+    private final Pose point2 = poseFactory.of(48.4362, 123.9399, 105);
     private final Pose point2Control1 = poseFactory.of(34.7365, 33.654, 0);
-    private final Pose point2Control2 = poseFactory.of(12.138, 113.8545, 0);
-    private final Pose point2Control3 = poseFactory.of(58.2562, 110.6875, 0);
-    private final Pose point3Start = poseFactory.of(49.75, 128.8011, 105);
-    private final Pose point3 = poseFactory.of(14.3058, 46.7523, 180);
-    private final Pose point3Control1 = poseFactory.of(25.5212, 107.7344, 0);
-    private final Pose point3Control2 = poseFactory.of(30.5138, 43.8164, 0);
-    private final Pose point4Start = poseFactory.of(14.3058, 46.7523, 180);
-    private final Pose point4 = poseFactory.of(55.7412, 10.7677, -90);
-    private final Pose point5Start = poseFactory.of(55.7412, 10.7677, -90);
-    private final Pose point5 = poseFactory.of(12.0304, 107.8613, 0);
-    private final Pose point5Control1 = poseFactory.of(15.8376, 50.4816, 0);
+    private final Pose point2Control2 = poseFactory.of(7.8023, 128.4381, 0);
+    private final Pose point2Control3 = poseFactory.of(64.8254, 99.7826, 0);
+    private final Pose point3Start = poseFactory.of(48.4362, 123.9399, 105);
+    private final Pose point3 = poseFactory.of(46.4801, 128.4399, 90);
+    private final Pose point4Start = poseFactory.of(46.4801, 128.4399, 90);
+    private final Pose point4 = poseFactory.of(47.9983, 123.6609, 105);
+    private final Pose point5Start = poseFactory.of(47.9983, 123.6609, 105);
+    private final Pose point5 = poseFactory.of(14.3058, 46.7523, 180);
+    private final Pose point5Control1 = poseFactory.of(20.6601, 108.7855, 0);
+    private final Pose point5Control2 = poseFactory.of(41.2873, 43.2909, 0);
+    private final Pose point6Start = poseFactory.of(14.3058, 46.7523, 180);
+    private final Pose point6 = poseFactory.of(55.7412, 10.7677, -90);
+    private final Pose point7Start = poseFactory.of(55.7412, 10.7677, -90);
+    private final Pose point7 = poseFactory.of(12.0304, 107.8613, 0);
+    private final Pose point7Control1 = poseFactory.of(15.8376, 50.4816, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                instant(() -> tools.shooterOn()),
+                instant(() -> tools.shooterOn(true)),
                 waitMs(3000),
                 instant(() -> tools.gateOpen()),
                 waitMs(1500),
@@ -60,25 +64,28 @@ public class Ballsy_Auton_A extends LinearOpMode {
 
                 instant(() -> tools.intakeOn()),
                 follow(follower, path1()),
-                waitMs(1400),
+                waitMs(2000),
                 instant(() -> tools.intakeOff()),
 
                 parallel(instant(() -> tools.flowerDown()), follow(follower, path2())),
                 waitMs(1000),
                 instant(() -> tools.gateOpen()),
                 waitMs(2000),
+                follow(follower,path3()),
                 instant(() -> tools.intakeOn()),
+                waitMs(3000),
+                follow(follower,path4()),
                 waitMs(2000),
                 instant(() -> tools.gateClose()),
 
-                follow(follower, path3()),
+                follow(follower, path5()),
                 waitMs(1000),
-                parallel(follow(follower, path4()), instant(() -> tools.flowerUp())),
+                parallel(follow(follower, path6()), instant(() -> tools.flowerUp())),
                 instant(() -> tools.intakeOff()),
                 waitMs(1000),
                 instant(() -> tools.gateOpen()),
                 waitMs(2000),
-                follow(follower, path5()),
+                follow(follower, path7()),
                 instant(() -> tools.shooterOff())
         );
     }
@@ -122,7 +129,7 @@ public class Ballsy_Auton_A extends LinearOpMode {
     }
 
     public Path path3() {
-        return Paths.curve(point3Start, point3Control1, point3Control2, point3).linear(point3Start, point3);
+        return Paths.line(point3Start, point3).linear(point3Start, point3);
     }
 
     public Path path4() {
@@ -130,10 +137,18 @@ public class Ballsy_Auton_A extends LinearOpMode {
     }
 
     public Path path5() {
-        return Paths.curve(point5Start, point5Control1, point5).linear(point5Start, point5);
+        return Paths.curve(point5Start, point5Control1, point5Control2, point5).linear(point5Start, point5);
     }
-}
 
+    public Path path6() {
+        return Paths.line(point6Start, point6).linear(point6Start, point6);
+    }
+
+    public Path path7() {
+        return Paths.curve(point7Start, point7Control1, point7).linear(point7Start, point7);
+    }
+
+}
 
 
 
