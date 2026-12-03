@@ -64,8 +64,7 @@ public class Ballsy_Auton_A extends LinearOpMode {
 
                 instant(() -> tools.intakeOn()),
                 follow(follower, path1()),
-                waitMs(2000),
-                instant(() -> tools.intakeOff()),
+                waitMs(700),
 
                 parallel(instant(() -> tools.flowerDown()), follow(follower, path2())),
                 instant(()->tools.intakeOff()),
