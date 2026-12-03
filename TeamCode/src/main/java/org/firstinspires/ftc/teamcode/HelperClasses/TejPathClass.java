@@ -4,9 +4,12 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
 public class TejPathClass {
     private Follower follower;
     private Gamepad gamepad;
+    private Telemetry telemetry;
     private double wallBuffer = 3; //Inches
 
     private boolean offAngle = true;
@@ -18,9 +21,10 @@ public class TejPathClass {
 
     private Pose resetPos = new Pose(8.4, 9.7, Math.toRadians(-90));
 
-    public TejPathClass(Follower follower, Gamepad gamepad){
+    public TejPathClass(Follower follower, Gamepad gamepad, Telemetry telemetry){
         this.follower = follower;
         this.gamepad = gamepad;
+        this.telemetry = telemetry;
     }
 
     public void update(){
@@ -44,6 +48,11 @@ public class TejPathClass {
             }else{
                 follower.hold(leftPos);
             }
+        }
+        if(offAngle) {
+            telemetry.addData("Waypoint mode: ", "Off Angle");
+        }else{
+            telemetry.addData("Waypoint mode: ", "Normal");
         }
     }
 }
