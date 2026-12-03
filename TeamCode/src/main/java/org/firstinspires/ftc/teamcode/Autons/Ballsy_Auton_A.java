@@ -35,11 +35,11 @@ public class Ballsy_Auton_A extends LinearOpMode {
     private final Pose path1Control1 = poseFactory.of(34.3896, 40.5975, 0);
     private final Pose path1Control2 = poseFactory.of(8.5531, 47.2267, 0);
     private final Pose point2Start = poseFactory.of(8.6, 9.7, -90);
-    private final Pose point2 = poseFactory.of(49.6186, 129.9835, 105);
+    private final Pose point2 = poseFactory.of(49.75, 128.8011, 105);
     private final Pose point2Control1 = poseFactory.of(34.7365, 33.654, 0);
     private final Pose point2Control2 = poseFactory.of(12.138, 113.8545, 0);
     private final Pose point2Control3 = poseFactory.of(58.2562, 110.6875, 0);
-    private final Pose point3Start = poseFactory.of(49.6186, 129.9835, 105);
+    private final Pose point3Start = poseFactory.of(49.75, 128.8011, 105);
     private final Pose point3 = poseFactory.of(14.3058, 46.7523, 180);
     private final Pose point3Control1 = poseFactory.of(25.5212, 107.7344, 0);
     private final Pose point3Control2 = poseFactory.of(30.5138, 43.8164, 0);
