@@ -31,13 +31,24 @@ public class TejToolClass {
     //Update 2 Variables
     private double PreShootInterval = 300;
     private double PostShootInterval = 150;
-    private boolean flowerUp = true;
     private enum RobotState {
         INTAKE,
         SHOOT,
         REVERSE,
         OFF
     }
+
+    //Flower Update Variables
+    private enum FlowerState {
+        UP,
+        DOWN
+    }
+    private FlowerState flowerState = FlowerState.DOWN;
+    private boolean flowerUp = true;
+    private double flowerDownPos = 0.32;
+    private double oscillationPos = 0.05;
+    private double oscillationTime = 0.2;
+    private ElapsedTime flowerTime = new ElapsedTime();
 
     // Simplified into two clean alternating loop states
     private enum ServoState {
@@ -124,7 +135,14 @@ public class TejToolClass {
         flowerServo.setPosition(1);
     }
     public void flowerDown(){
-        flowerServo.setPosition(0.32);
+        flowerServo.setPosition(flowerDownPos);
+    }
+    public void flowerDown(boolean up){
+        if (up) {
+            flowerServo.setPosition(flowerDownPos + oscillationPos);
+        }else {
+            flowerServo.setPosition(flowerDownPos);
+        }
     }
     public void updateFlower(){
         if(gamepad.xWasPressed()){
@@ -133,7 +151,28 @@ public class TejToolClass {
         if(flowerUp){
             flowerUp();
         }else{
-            flowerDown();
+            switch (flowerState) {
+                case UP:
+
+                    if(flowerTime.seconds() > oscillationTime){
+                        flowerState = FlowerState.DOWN;
+                        flowerTime.reset();
+                    }
+
+                    flowerDown(true);
+
+                    break;
+                case DOWN:
+
+                    if(flowerTime.seconds() > oscillationTime){
+                        flowerState = FlowerState.UP;
+                        flowerTime.reset();
+                    }
+
+                    flowerDown(false);
+
+                    break;
+            }
         }
     }
     public void updateVelo(){

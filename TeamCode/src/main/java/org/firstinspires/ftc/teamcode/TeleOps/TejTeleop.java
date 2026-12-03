@@ -36,7 +36,7 @@ public class TejTeleop extends LinearOpMode {
         follower.update();
 
         tools = new TejToolClass(hardwareMap, gamepad1, telemetry);
-        path = new TejPathClass(follower, gamepad1);
+        path = new TejPathClass(follower, gamepad1, telemetry);
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
