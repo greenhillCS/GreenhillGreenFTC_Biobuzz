@@ -46,8 +46,8 @@ public class TejToolClass {
     private FlowerState flowerState = FlowerState.DOWN;
     private boolean flowerUp = true;
     private double flowerDownPos = 0.32;
-    private double oscillationPos = 0.01;
-    private double oscillationTime = 0.1;
+    private double oscillationPos = 0.05;
+    private double oscillationTime = 0.2;
     private ElapsedTime flowerTime = new ElapsedTime();
 
     // Simplified into two clean alternating loop states
