@@ -1,0 +1,148 @@
+package org.firstinspires.ftc.teamcode.Autons;
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import org.firstinspires.ftc.teamcode.HelperClasses.TejToolClass;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
+
+@Autonomous(name = "Ballsy_Auton_A_DirectFlower", group = "Autonomous")
+public class Ballsy_Auton_A_DirectFlower extends LinearOpMode {
+
+    private TejToolClass tools;
+    private Follower follower;
+
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+
+
+    private final Pose start = poseFactory.of(55.7628, 9.7, -90);
+    private final Pose path1 = poseFactory.of(8.6, 9.7, -90);
+    private final Pose path1Control1 = poseFactory.of(34.3896, 40.5975, 0);
+    private final Pose path1Control2 = poseFactory.of(8.5531, 47.2267, 0);
+    private final Pose point2Start = poseFactory.of(8.6, 9.7, -90);
+    private final Pose point2 = poseFactory.of(49.6186, 128, 110);
+    private final Pose point2Control1 = poseFactory.of(34.7365, 33.654, 0);
+    private final Pose point2Control2 = poseFactory.of(10, 120, 0);
+    private final Pose point2Control3 = poseFactory.of(67, 95, 0);
+    private final Pose point3Start = poseFactory.of(49.6186, 128, 105);
+    private final Pose point3 = poseFactory.of(14.3058, 46.7523, 180);
+    private final Pose point3Control1 = poseFactory.of(20.6601, 108.7855, 0);
+    private final Pose point3Control2 = poseFactory.of(41.2873, 43.2909, 0);
+    private final Pose point4Start = poseFactory.of(14.3058, 46.7523, 180);
+    private final Pose point4 = poseFactory.of(55.7412, 10.7677, -90);
+    private final Pose point5Start = poseFactory.of(55.7412, 10.7677, -90);
+    private final Pose point5 = poseFactory.of(16, 107.8613, 0);
+    private final Pose point5Control1 = poseFactory.of(15.8376, 50.4816, 0);
+
+    // Autonomous routine
+    public Command autoRoutine() {
+        return sequential(
+                instant(() -> tools.shooterOn(true)),
+                waitMs(2000),
+                instant(() -> tools.gateOpen()),
+                waitMs(1500),
+                instant(() -> tools.gateClose()),
+
+                instant(() -> tools.intakeOn()),
+                follow(follower, path1()),
+                waitMs(500),
+
+                parallel(instant(() -> tools.flowerDown()), follow(follower, path2())),
+                instant(() -> tools.intakeOff()),
+                waitMs(1000),
+                instant(() -> tools.gateOpen()),
+                waitMs(2000),
+                instant(() -> tools.intakeOn()),
+                waitMs(3500),
+                instant(() -> tools.gateClose()),
+
+                follow(follower, path3()),
+                waitMs(1000),
+                parallel(follow(follower, path4()), instant(() -> tools.flowerUp())),
+                instant(() -> tools.intakeOff()),
+                waitMs(1000),
+                instant(() -> tools.gateOpen()),
+                waitMs(2000),
+                instant(() -> tools.gateClose()),
+                follow(follower, path5()),
+                instant(() -> tools.shooterOff())
+        );
+    }
+
+    @Override
+    public void runOpMode() {
+        Scheduler.reset();
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
+        tools = new TejToolClass(hardwareMap, gamepad1, telemetry);
+
+        waitForStart();
+        schedule(autoRoutine());
+
+        while (opModeIsActive()) {
+            Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
+
+            follower.update();
+            Scheduler.execute();
+
+            telemetry.addData("x", follower.pose().x());
+            telemetry.addData("y", follower.pose().y());
+            telemetry.addData("heading", follower.pose().heading());
+
+            if (follower.currentPath() != null) {
+                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+                telemetry.addData("Path number", follower.pathIndex());
+            }
+
+            telemetry.update();
+        }
+    }
+
+    public Path path1() {
+        return Paths.curve(start, path1Control1, path1Control2, path1).linear(start, path1);
+    }
+
+    public Path path2() {
+        return Paths.curve(point2Start, point2Control1, point2Control2, point2Control3, point2).linear(point2Start, point2);
+    }
+
+    public Path path3() {
+        return Paths.curve(point3Start, point3Control1, point3Control2, point3).linear(point3Start, point3);
+    }
+
+    public Path path4() {
+        return Paths.line(point4Start, point4).linear(point4Start, point4);
+    }
+
+    public Path path5() {
+        return Paths.curve(point5Start, point5Control1, point5).linear(point5Start, point5);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
