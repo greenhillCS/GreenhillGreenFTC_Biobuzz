@@ -12,7 +12,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class TejToolClass {
     private int shooterVelocityTeleOp = 1850;
-    private int shooterVelocityAuton = 1870;
+    private int shooterVelocityAuton = 1880;
     private double intakePower = 1;
     private double gatePos = 1;
     private HardwareMap hardwareMap;
