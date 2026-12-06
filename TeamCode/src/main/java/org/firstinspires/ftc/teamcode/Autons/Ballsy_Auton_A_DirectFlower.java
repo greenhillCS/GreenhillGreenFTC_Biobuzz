@@ -38,7 +38,7 @@ public class Ballsy_Auton_A_DirectFlower extends LinearOpMode {
     private final Pose point2 = poseFactory.of(49.6186, 128, 110);
     private final Pose point2Control1 = poseFactory.of(34.7365, 33.654, 0);
     private final Pose point2Control2 = poseFactory.of(10, 120, 0);
-    private final Pose point2Control3 = poseFactory.of(67, 95, 0);
+    private final Pose point2Control3 = poseFactory.of(69, 95, 0);
     private final Pose point3Start = poseFactory.of(49.6186, 128, 105);
     private final Pose point3 = poseFactory.of(14.3058, 46.7523, 180);
     private final Pose point3Control1 = poseFactory.of(20.6601, 108.7855, 0);
