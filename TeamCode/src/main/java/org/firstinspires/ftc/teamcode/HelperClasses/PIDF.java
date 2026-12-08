@@ -18,6 +18,10 @@ public class PIDF {
     private double integralSum = 0;
     private double lastError = 0;
     private ElapsedTime timer = new ElapsedTime();
+    private long currentTime = 0;
+    private long lastTime = 0;
+    private double minPower = 0;
+    private double maxPower = 0.8;
 
     // Tuner stuff
     private int pidIndex = 0;
@@ -59,16 +63,34 @@ public class PIDF {
         telemetry.addData("Key", key);
         telemetry.addData("Val", val);
     }
-    public double getVelo(double target, double current){
+    public double bound(double power){
+        return Math.min(Math.max(power, minPower), maxPower);
+    }
+    public double getPower(double target, double current, double feedforwardInput){
+        currentTime = timer.nanoseconds();
         double error = target - current;
 
-        integralSum += (error * timer.seconds());
+        double dt = Math.max((currentTime - lastTime)/1_000_000_000.0, 1e-6);
+        lastTime = currentTime;
 
-        double derivative = (error - lastError) / timer.seconds();
+        double pTerm = pidVars.get(PIDs.Kp) * error;
+
+        integralSum += (error * dt);
+        double iTerm = pidVars.get(PIDs.Ki) * integralSum;
+
+        double derivative = (error - lastError) / dt;
+        double dTerm = pidVars.get(PIDs.Kd) * derivative;
+
+        double fTerm = pidVars.get(PIDs.Ks) * feedforwardInput;
 
         lastError = error;
-        timer.reset();
 
-        return (pidVars.get(PIDs.Kp) * error) + (pidVars.get(PIDs.Ki) * integralSum) + (pidVars.get(PIDs.Kd) * derivative);
+        double rawPower = pTerm + iTerm + dTerm + fTerm;
+
+        if(rawPower > maxPower || rawPower < minPower){
+            integralSum -= error * dt;
+        }
+
+        return bound(rawPower);
     }
 }

@@ -13,6 +13,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public class TejToolClass {
     private int shooterVelocityTeleOp = 1850;
     private int shooterVelocityAuton = 1880;
+    private double voltageCutoff = 12;
     private double intakePower = 1;
     private double gatePos = 1;
     private HardwareMap hardwareMap;
@@ -65,13 +66,14 @@ public class TejToolClass {
         this.gamepad = gamepad;
         this.telemetry = telemetry;
 
-        pidf = new PIDF(100, 0, 0.01, 11.7824523553);
+        pidf = new PIDF(140, 0, 0.01, 11.8);
 
         intake = hardwareMap.get(DcMotor.class, "intake"); // Port 0
         shooter = hardwareMap.get(DcMotorEx.class,"shooter"); // Port 1
 //        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         double[] pids = pidf.getPID();
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(pids[0], pids[1], pids[2], pids[3]));
+
         gate = hardwareMap.get(Servo.class, "gate"); // Port 5 (Expansion hub)
         gateClose();
         flowerServo = hardwareMap.get(Servo.class, "flower");
@@ -81,6 +83,8 @@ public class TejToolClass {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
     }
+
+    //Shooter Stuff---------------------------------------------------------------------------------
     public void shooterOn(){
         shooter.setVelocity(shooterVelocityTeleOp);
     }
@@ -97,12 +101,62 @@ public class TejToolClass {
     public void shooterOff(){
         shooter.setVelocity(0);
     }
+    public double getVelo(){
+        return shooter.getVelocity();
+    }
+    public void updateVelo(){
+        if (gamepad.leftBumperWasPressed()) {
+            shooterVelocityTeleOp -= 10;
+        }
+
+        if (gamepad.rightBumperWasPressed()) {
+            shooterVelocityTeleOp += 10;
+        }
+    }
+    public void updateShooter(){
+        if (gamepad.yWasPressed()){
+            shooterActive = !shooterActive;
+        }
+
+        if(shooterActive) {
+            shooterOn();
+        } else {
+            shooterOff();
+        }
+
+        telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
+    }
+    public void updateShooterPIDF(){
+        double currentVelo = shooter.getVelocity();
+        double newPower = pidf.getPower(shooterVelocityTeleOp, currentVelo, shooterVelocityTeleOp);
+
+        double currentVoltage = hardwareMap.voltageSensor.get(shooter.getController().getDeviceName()).getVoltage();
+
+        newPower *= Math.max(1, voltageCutoff / currentVoltage);
+
+        shooter.setPower(newPower);
+
+        telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
+        telemetry.addData("Shooter Velocity Current", currentVelo);
+        telemetry.addData("Shooter Power", newPower);
+    }
+
+    //Gate Stuff------------------------------------------------------------------------------------
     public void gateOpen(){
         gate.setPosition(gatePos);
     }
     public void gateClose(){
         gate.setPosition(0);
     }
+    public void updateGate(){
+        if(gamepad.b) {
+            gateOpen();
+        }else{
+            gateClose();
+        }
+    }
+
+    //Intake Stuff----------------------------------------------------------------------------------
     public void intakeOn(){
         intake.setPower(intakePower);
     }
@@ -116,21 +170,21 @@ public class TejToolClass {
     public void intakeOff(){
         intake.setPower(0);
     }
-    public void on(){
-        intakeOn();
-        gateOpen();
-        shooterOn();
+    public void updateIntake(){
+        if (gamepad.left_trigger_pressed){
+            intakeReverse = true;
+        }else{
+            intakeReverse = false;
+        }
+
+        if(gamepad.right_trigger_pressed){
+            intakeOn(intakeReverse);
+        }else{
+            intakeOff();
+        }
     }
-    public void idle(){
-        intakeOff();
-        gateClose();
-        shooterOn();
-    }
-    public void off(){
-        intakeOff();
-        gateClose();
-        shooterOff();
-    }
+
+    //Flower Stuff----------------------------------------------------------------------------------
     public void flowerUp(){
         flowerServo.setPosition(1);
     }
@@ -175,54 +229,34 @@ public class TejToolClass {
             }
         }
     }
-    public void updateVelo(){
-        if (gamepad.leftBumperWasPressed()) {
-            shooterVelocityTeleOp -= 10;
-        }
 
-        if (gamepad.rightBumperWasPressed()) {
-            shooterVelocityTeleOp += 10;
-        }
+    //Tool System States----------------------------------------------------------------------------
+
+    public void on(){
+        intakeOn();
+        gateOpen();
+        shooterOn();
     }
-    public double getVelo(){
-        return shooter.getVelocity();
+    public void idle(){
+        intakeOff();
+        gateClose();
+        shooterOn();
     }
+    public void off(){
+        intakeOff();
+        gateClose();
+        shooterOff();
+    }
+
+    //Full Tool System Update Functions-------------------------------------------------------------
     public void update1(){
 
-        //Intake Logic -----------------------------------------------------------------------------
+        updateIntake();
 
-        if (gamepad.left_trigger_pressed){
-            intakeReverse = true;
-        }else{
-            intakeReverse = false;
-        }
+        updateShooter();
 
-        if(gamepad.right_trigger_pressed){
-            intakeOn(intakeReverse);
-        }else{
-            intakeOff();
-        }
+        updateGate();
 
-        //Shooter Logic ----------------------------------------------------------------------------
-
-        if (gamepad.yWasPressed()){
-            shooterActive = !shooterActive;
-        }
-
-        if(shooterActive) {
-            shooterOn();
-        } else {
-            shooterOff();
-        }
-
-        //Gate Logic -------------------------------------------------------------------------------
-
-        if(gamepad.b) {
-            gateOpen();
-        }else{
-            gateClose();
-        }
-        telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
         updateFlower();
     }
     public void update2(){
@@ -300,8 +334,11 @@ public class TejToolClass {
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(pids[0], pids[1], pids[2], pids[3]));
 
         updateVelo();
-        update1();
-        telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
-        telemetry.addData("Shooter Velocity Current", shooter.getVelocity());
+
+        updateIntake();
+        updateGate();
+        updateFlower();
+
+        updateShooterPIDF();
     }
 }

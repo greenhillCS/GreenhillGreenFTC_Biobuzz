@@ -61,13 +61,13 @@ public class TestPathTeleOp extends LinearOpMode {
                 case HOLD:
                     tools.update1();
 
-                    DrivePowers powers = ManualDrive.fieldCentric(
-                            -gamepad1.left_stick_y,
-                            -gamepad1.left_stick_x,
-                            -gamepad1.right_stick_x,
-                            follower.pose().heading()
-                    );
-                    ManualDrive.driveOrHold(follower, powers);
+//                    DrivePowers powers = ManualDrive.fieldCentric(
+//                            -gamepad1.left_stick_y,
+//                            -gamepad1.left_stick_x,
+//                            -gamepad1.right_stick_x,
+//                            follower.pose().heading()
+//                    );
+//                    ManualDrive.driveOrHold(follower, powers);
 //                    ManualDrive.driveOrHold(
 //                            follower,
 //                            -gamepad1.left_stick_y,
@@ -75,7 +75,7 @@ public class TestPathTeleOp extends LinearOpMode {
 //                            -gamepad1.right_stick_x
 //                    );
 
-                    path.update();
+                    path.updateOrbit();
 
                     follower.update();
                     break;
