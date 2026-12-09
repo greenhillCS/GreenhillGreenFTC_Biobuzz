@@ -19,6 +19,13 @@ public class TurretMotorClass {
     }
     TARGET currentTarget = TARGET.NEAR;
 
+    enum MODE {
+        MOVING,
+        LOCKED,
+        OUT_OF_BOUNDS
+    }
+    public MODE mode = MODE.MOVING;
+
     private HardwareMap hardwareMap;
     private Gamepad gamepad;
     private Telemetry telemetry;
@@ -102,17 +109,27 @@ public class TurretMotorClass {
 
         updateTarget(currentPos);
 
-        moveTo(Math.max(maxLeftBound, Math.min(maxRightBound, angleToTarget(currentPos))));
+        double angle = angleToTarget(currentPos);
+        moveTo(Math.max(maxLeftBound, Math.min(maxRightBound, angle)));
+
 
         if(turretMotor.isBusy()){
             turretMotor.setVelocity(maxVelo);
+            mode = MODE.MOVING;
         }
         else{
             turretMotor.setVelocity(0);
+            mode = MODE.LOCKED;
+        }
+
+        if(angle <= maxLeftBound || angle >= maxRightBound){
+            mode = MODE.OUT_OF_BOUNDS;
         }
 
         telemetry.addLine("---Turret---");
-        telemetry.addData("Target Turret Angle", getAngle(turretMotor.getTargetPosition()));
+        telemetry.addData("Target Turret Angle", angle);
         telemetry.addData("Current Turret Angle", getAngle());
+        telemetry.addData("Current Target Goal", currentTarget);
+        telemetry.addData("Mode", mode);
     }
 }
