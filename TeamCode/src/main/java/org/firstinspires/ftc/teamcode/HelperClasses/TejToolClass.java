@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class TejToolClass {
-    private int shooterVelocityTeleOp = 1850;
+    private int shooterVelocityTeleOp = 1840;
     private int shooterVelocityAuton = 1880;
     private double voltageCutoff = 12;
     private double intakePower = 1;
@@ -20,6 +20,7 @@ public class TejToolClass {
     private Gamepad gamepad;
     private Telemetry telemetry;
     private PIDF pidf;
+    private PIDF pidfTest;
     private DcMotor intake;
     private DcMotorEx shooter;
     private Servo gate;
@@ -66,7 +67,9 @@ public class TejToolClass {
         this.gamepad = gamepad;
         this.telemetry = telemetry;
 
-        pidf = new PIDF(140, 0, 0.01, 11.8);
+        pidf = new PIDF(200, 0, 0, 12.33);//140, 0, 0.01, 11.8
+
+        pidfTest = new PIDF(200, 0, 0, 12.33);
 
         intake = hardwareMap.get(DcMotor.class, "intake"); // Port 0
         shooter = hardwareMap.get(DcMotorEx.class,"shooter"); // Port 1
@@ -114,6 +117,12 @@ public class TejToolClass {
         }
     }
     public void updateShooter(){
+
+        double currentVoltage = hardwareMap.voltageSensor.iterator().next().getVoltage();
+
+        double[] pids = pidf.getPID();
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(pids[0], pids[1], pids[2], pids[3] * Math.max(1, voltageCutoff / currentVoltage)));
+
         if (gamepad.yWasPressed()){
             shooterActive = !shooterActive;
         }
@@ -128,17 +137,27 @@ public class TejToolClass {
     }
     public void updateShooterPIDF(){
         double currentVelo = shooter.getVelocity();
-        double newPower = pidf.getPower(shooterVelocityTeleOp, currentVelo, shooterVelocityTeleOp);
+        double currentVoltage = hardwareMap.voltageSensor.iterator().next().getVoltage();
 
-        double currentVoltage = hardwareMap.voltageSensor.get(shooter.getController().getDeviceName()).getVoltage();
+        double[] pids = pidf.getPID();
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(pids[0], pids[1], pids[2], pids[3] * Math.max(1, voltageCutoff / currentVoltage)));
 
-        newPower *= Math.max(1, voltageCutoff / currentVoltage);
-
-        shooter.setPower(newPower);
+        shooter.setVelocity(shooterVelocityTeleOp);
 
         telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
         telemetry.addData("Shooter Velocity Current", currentVelo);
-        telemetry.addData("Shooter Power", newPower);
+    }
+    public void updateShooterPIDF(PIDF pidf){
+        double currentVelo = shooter.getVelocity();
+        double currentVoltage = hardwareMap.voltageSensor.iterator().next().getVoltage();
+
+        double[] pids = pidf.getPID();
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(pids[0], pids[1], pids[2], pids[3] * Math.max(1, voltageCutoff / currentVoltage)));
+
+        shooter.setVelocity(shooterVelocityTeleOp);
+
+        telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
+        telemetry.addData("Shooter Velocity Current", currentVelo);
     }
 
     //Gate Stuff------------------------------------------------------------------------------------
@@ -329,8 +348,8 @@ public class TejToolClass {
         telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
     }
     public void updatePID(){
-        pidf.tuner(gamepad, telemetry);
-        double[] pids = pidf.getPID();
+        pidfTest.tuner(gamepad, telemetry);
+        double[] pids = pidfTest.getPID();
         shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(pids[0], pids[1], pids[2], pids[3]));
 
         updateVelo();
@@ -339,6 +358,6 @@ public class TejToolClass {
         updateGate();
         updateFlower();
 
-        updateShooterPIDF();
+        updateShooterPIDF(pidfTest);
     }
 }

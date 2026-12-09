@@ -25,7 +25,7 @@ public class PIDF {
 
     // Tuner stuff
     private int pidIndex = 0;
-    private double[] pidInterval = {1, 0, 0.001, 0.1};
+    private double[] pidInterval = {1, 0, 0.001, 0.01};
     private Map<PIDs, Double> pidVars = new EnumMap<>(PIDs.class);
     private PIDs[] pidKeys = {PIDs.Kp, PIDs.Ki, PIDs.Kd, PIDs.Ks};
     public PIDF(double Kp, double Ki, double Kd, double Ks){
@@ -66,7 +66,7 @@ public class PIDF {
     public double bound(double power){
         return Math.min(Math.max(power, minPower), maxPower);
     }
-    public double getPower(double target, double current, double feedforwardInput){
+    public double getPower(double target, double current){
         currentTime = timer.nanoseconds();
         double error = target - current;
 
@@ -81,7 +81,7 @@ public class PIDF {
         double derivative = (error - lastError) / dt;
         double dTerm = pidVars.get(PIDs.Kd) * derivative;
 
-        double fTerm = pidVars.get(PIDs.Ks) * feedforwardInput;
+        double fTerm = pidVars.get(PIDs.Ks) * target;
 
         lastError = error;
 
