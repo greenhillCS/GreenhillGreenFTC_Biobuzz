@@ -52,6 +52,7 @@ public class B_SideAuton extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                instant(() -> tools.shooterOn(true)),
                 waitMs(6000),
                 instant(()->tools.gateOpen()),
                 waitMs(1500),
@@ -71,7 +72,8 @@ public class B_SideAuton extends LinearOpMode {
                 waitMs(1500),
                 instant(()->tools.gateClose()),
 
-                follow(follower, path3())
+                follow(follower, path3()),
+                instant(() -> tools.shooterOff())
         );
     }
 
