@@ -135,6 +135,12 @@ public class TejToolClass {
 
         telemetry.addData("Shooter Velocity Target", shooterVelocityTeleOp);
     }
+    public void updateShooterAuton(){
+        double currentVoltage = hardwareMap.voltageSensor.iterator().next().getVoltage();
+
+        double[] pids = pidf.getPID();
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(pids[0], pids[1], pids[2], pids[3] * Math.max(1, voltageCutoff / currentVoltage)));
+    }
     public void updateShooterPIDF(){
         double currentVelo = shooter.getVelocity();
         double currentVoltage = hardwareMap.voltageSensor.iterator().next().getVoltage();
