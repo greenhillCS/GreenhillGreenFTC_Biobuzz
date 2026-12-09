@@ -67,9 +67,9 @@ public class TejToolClass {
         this.gamepad = gamepad;
         this.telemetry = telemetry;
 
-        pidf = new PIDF(200, 0, 0, 12.33);//140, 0, 0.01, 11.8
+        pidf = new PIDF(200, 0, 0.01, 12.33);//140, 0, 0.01, 11.8
 
-        pidfTest = new PIDF(200, 0, 0, 12.33);
+        pidfTest = new PIDF(200, 0, 0.01, 12.33);
 
         intake = hardwareMap.get(DcMotor.class, "intake"); // Port 0
         shooter = hardwareMap.get(DcMotorEx.class,"shooter"); // Port 1
