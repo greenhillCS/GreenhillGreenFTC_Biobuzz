@@ -77,6 +77,7 @@ public class B_SideAuton extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        tools = new TejToolClass(hardwareMap, gamepad1, telemetry);
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
