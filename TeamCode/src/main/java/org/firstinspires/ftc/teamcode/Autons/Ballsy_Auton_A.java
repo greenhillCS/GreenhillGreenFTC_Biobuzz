@@ -110,6 +110,7 @@ public class Ballsy_Auton_A extends LinearOpMode {
             Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
 
             follower.update();
+            tools.updateShooterAuton();
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());
