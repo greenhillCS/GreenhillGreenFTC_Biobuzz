@@ -55,10 +55,8 @@ public class TestPathTeleOp extends LinearOpMode {
 
             Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
 
-            switch(follower.mode()) {
-                case MANUAL:
-                case IDLE:
-                case HOLD:
+            switch(path.orbitState) {
+                case OFF:
                     tools.update1();
 
 //                    DrivePowers powers = ManualDrive.fieldCentric(
@@ -68,24 +66,26 @@ public class TestPathTeleOp extends LinearOpMode {
 //                            follower.pose().heading()
 //                    );
 //                    ManualDrive.driveOrHold(follower, powers);
-//                    ManualDrive.driveOrHold(
-//                            follower,
-//                            -gamepad1.left_stick_y,
-//                            -gamepad1.left_stick_x,
-//                            -gamepad1.right_stick_x
-//                    );
+                    ManualDrive.driveOrHold(
+                            follower,
+                            -gamepad1.left_stick_y,
+                            -gamepad1.left_stick_x,
+                            -gamepad1.right_stick_x
+                    );
 
                     path.updateOrbit();
 
                     follower.update();
                     break;
-                case FOLLOW:
+                case ON:
+                    path.updateOrbit();
                     follower.update();
                     break;
             }
             // Show the elapsed game time and wheel power.
             robotPose = follower.pose();
 
+            telemetry.addLine("---TeleOp---");
             telemetry.addData("Robot X", robotPose.x());
             telemetry.addData("Robot Y", robotPose.y());
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
