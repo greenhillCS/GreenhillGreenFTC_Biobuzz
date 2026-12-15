@@ -22,13 +22,16 @@ public class TejPathClass {
     private Pose resetPos = new Pose(8.4, 9.7, Math.toRadians(-90));
 
     //Orbit variables
-    enum OrbitStates {
+    public enum OrbitStates {
         LEFT,
         RIGHT,
-        OFF
+        OFF,
+        ON
     }
-    OrbitStates orbitState = OrbitStates.OFF;
+    public OrbitStates orbitState = OrbitStates.OFF;
+    public OrbitStates side = OrbitStates.RIGHT;
     private double shooterRelativeLateralOffset = 3; // Inches
+    private int shooterRelativeSign = -1; // -1 for left side, 1 for right side
     private double maxAngularVelocity = Math.toRadians(0.1); // Degrees then to radians for calculations later
     private double distance = 42; // Inches
     private Pose leftGoal = new Pose(57.8, 83.5);
@@ -69,10 +72,16 @@ public class TejPathClass {
         }
     }
     public void updateOrbit(){
+        if(gamepad.rightBumperWasPressed()){
+            side = OrbitStates.RIGHT;
+            orbitState = OrbitStates.ON;
+        }else if(gamepad.leftBumperWasPressed()){
+            side = OrbitStates.LEFT;
+            orbitState = OrbitStates.ON;
+        }
         switch(orbitState) {
 
-            case LEFT:
-            case RIGHT:
+            case ON:
 
                 if(Math.abs(gamepad.left_stick_y) + Math.abs(gamepad.left_stick_x) >= 0.001){
                     orbitState = OrbitStates.OFF;
@@ -80,7 +89,7 @@ public class TejPathClass {
 
                 Pose currentGoal = new Pose(0, 0);
 
-                switch(orbitState){
+                switch(side){
                     case LEFT:
                         currentGoal = leftGoal;
                         break;
@@ -88,23 +97,25 @@ public class TejPathClass {
                         currentGoal = rightGoal;
                 }
 
-                double shooterX = shooterRelativeLateralOffset * Math.cos(Math.toRadians(follower.pose().heading()) + (Math.PI / 2));
-                double shooterY = shooterRelativeLateralOffset * Math.sin(Math.toRadians(follower.pose().heading()) + (Math.PI / 2));
+                double shooterX = shooterRelativeSign * shooterRelativeLateralOffset * Math.sin(Math.toRadians(follower.pose().heading()));
+                double shooterY = - shooterRelativeSign * shooterRelativeLateralOffset * Math.cos(Math.toRadians(follower.pose().heading()));
 
                 double currentAngle = Math.toRadians(90) - Math.atan2(currentGoal.y() - (follower.pose().y() + shooterY), currentGoal.x() - (follower.pose().x() + shooterX));
                 double newAngle = currentAngle + (maxAngularVelocity * gamepad.right_stick_x);
 
-                double heading = Math.toRadians(90) - newAngle;
+                double heading = Math.toRadians(90) - newAngle + Math.toRadians(180); //Add 180 because the robot needs to face backwards to shoot
                 shooterX = -shooterRelativeLateralOffset * Math.cos(heading + (Math.PI / 2));
                 shooterY = -shooterRelativeLateralOffset * Math.sin(heading + (Math.PI / 2));
 
-                Pose newPose = new Pose(distance * Math.sin(Math.toRadians(newAngle)) + shooterX, distance * Math.cos(Math.toRadians(newAngle)) + shooterY, heading);
+                Pose newPose = new Pose(currentGoal.x() - (distance * Math.sin(Math.toRadians(newAngle)) + shooterX), currentGoal.y() - (distance * Math.cos(Math.toRadians(newAngle)) + shooterY), heading);
                 follower.hold(newPose);
                 break;
 
             case OFF:
                 break;
         }
+        telemetry.addLine("---Orbit---");
         telemetry.addData("Orbit State", orbitState);
+        telemetry.addData("Orbit Side", orbitState);
     }
 }
