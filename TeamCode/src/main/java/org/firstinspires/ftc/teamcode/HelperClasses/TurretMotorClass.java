@@ -12,6 +12,17 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+/*
+           0
+           |
+(-) angle  | (+) angle
+           |
+-90------Turret-----90
+           |
+           |
+           |
+ */
+
 public class TurretMotorClass {
     enum TARGET {
         FAR,
@@ -44,6 +55,8 @@ public class TurretMotorClass {
     private Pose farTargetPos = new Pose(57.5, 87.5);
     private Pose nearTargetPos = new Pose(57.5, 52.5);
 
+    private Pose turretOffset = new Pose(0, 0, 0);
+
     public TurretMotorClass(HardwareMap h, Gamepad g, Telemetry t, Follower f){
         hardwareMap = h;
         gamepad = g;
@@ -59,6 +72,10 @@ public class TurretMotorClass {
 
         magnetSensor = hardwareMap.get(DigitalChannel.class, "turret_magnet");
         magnetSensor.setMode(DigitalChannel.Mode.INPUT);
+    }
+    public TurretMotorClass(HardwareMap h, Gamepad g, Telemetry t, Follower f, Pose offset){
+        this(h, g, t, f);
+        turretOffset = offset;
     }
 
     public void localize(){
@@ -91,8 +108,11 @@ public class TurretMotorClass {
                 targetPos = nearTargetPos;
                 break;
         }
+        double currentHeading = currentPos.heading();
+        Pose turretAngledOffset = new Pose(((turretOffset.y() * Math.sin(Math.toRadians(currentHeading))) + (turretOffset.x() * Math.cos(Math.toRadians(currentHeading)))),
+                (-(turretOffset.y() * Math.cos(Math.toRadians(currentHeading))) - (turretOffset.x() * Math.sin(Math.toRadians(currentHeading)))));
 
-        return (currentPos.heading() - Math.toDegrees(Math.atan2(targetPos.y() - currentPos.y(), targetPos.x() - currentPos.x()))) % 360;
+        return (currentHeading - Math.toDegrees(Math.atan2(targetPos.y() - (currentPos.y() - turretAngledOffset.y()), targetPos.x() - (currentPos.x() - turretAngledOffset.x())))) % 360;
     }
     public double getAngle(){
         return turretMotor.getCurrentPosition() * (ticksPerRevolution / 360);
