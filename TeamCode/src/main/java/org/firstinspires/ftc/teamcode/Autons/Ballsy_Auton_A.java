@@ -50,14 +50,14 @@ public class Ballsy_Auton_A extends LinearOpMode {
     private final Pose point6Start = poseFactory.of(14.3058, 46.7523, 180);
     private final Pose point6 = poseFactory.of(55.6098, 11.2932, -90);
     private final Pose point7Start = poseFactory.of(55.6098, 11.2932, -90);
-    private final Pose point7 = poseFactory.of(15, 96, 0);
+    private final Pose point7 = poseFactory.of(16.1033, 108.1241, 0);
     private final Pose point7Control1 = poseFactory.of(15.8376, 50.4816, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 instant(() -> tools.shooterOn(true)),
-                waitMs(2000),
+                waitMs(3000),
                 instant(() -> tools.gateOpen()),
                 waitMs(1500),
                 instant(() -> tools.gateClose()),
@@ -66,10 +66,9 @@ public class Ballsy_Auton_A extends LinearOpMode {
                 follow(follower, path1()),
                 waitMs(500),
 
-                instant(() -> tools.shooterOn()),
                 parallel(instant(() -> tools.flowerDown()), follow(follower, path2())),
                 instant(()->tools.intakeOff()),
-                waitMs(1000),
+                waitMs(1200),
                 instant(() -> tools.gateOpen()),
                 waitMs(2000),
                 instant(()->tools.gateClose()),
@@ -78,9 +77,8 @@ public class Ballsy_Auton_A extends LinearOpMode {
                 waitMs(2000),
                 follow(follower,path4()),
                 instant(()->tools.gateOpen()),
-                waitMs(1500),
+                waitMs(2000),
                 instant(() -> tools.gateClose()),
-                instant(() -> tools.shooterOn(true)),
 
                 follow(follower, path5()),
                 waitMs(500),
@@ -88,8 +86,7 @@ public class Ballsy_Auton_A extends LinearOpMode {
                 waitMs(1000),
                 instant(() -> tools.intakeOff()),
                 instant(() -> tools.gateOpen()),
-                waitMs(1500),
-                instant(() -> tools.gateClose()),
+                waitMs(2000),
                 follow(follower, path7()),
                 instant(() -> tools.shooterOff())
         );
@@ -110,7 +107,6 @@ public class Ballsy_Auton_A extends LinearOpMode {
             Position_Storage.pos = new Pose((double) follower.pose().x(), (double) follower.pose().y(), (double) follower.pose().heading());
 
             follower.update();
-            tools.updateShooterAuton();
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());

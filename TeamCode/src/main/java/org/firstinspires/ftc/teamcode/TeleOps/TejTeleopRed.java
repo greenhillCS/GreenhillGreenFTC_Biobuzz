@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
 
 @TeleOp(name="TejTeleop", group="Linear OpMode")
 
-public class TejTeleop extends LinearOpMode {
+public class TejTeleopRed extends LinearOpMode {
 
     private ElapsedTime runtime = new ElapsedTime();
     private Follower follower;
@@ -41,7 +41,7 @@ public class TejTeleop extends LinearOpMode {
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
         telemetry.update();
-
+        Position_Storage.storeColor = Position_Storage.AllianceColor.RED;
         waitForStart();
         runtime.reset();
 
@@ -55,9 +55,9 @@ public class TejTeleop extends LinearOpMode {
 
             ManualDrive.driveOrHold(
                     follower,
-                    -gamepad1.left_stick_y,
-                    -gamepad1.left_stick_x,
-                    -gamepad1.right_stick_x
+                    -gamepad1.left_stick_y * 3,
+                    -gamepad1.left_stick_x * 3,
+                    -gamepad1.right_stick_x * 3
             );
 
             path.update();

@@ -5,6 +5,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.pedro.Position_Storage;
 
 public class TejPathClass {
     private Follower follower;
@@ -43,28 +44,70 @@ public class TejPathClass {
         this.telemetry = telemetry;
     }
 
-    public void update(){
+    public void update() {
+
         if (gamepad.dpadLeftWasPressed()) {
             follower.idle();
-            follower.setPose(resetPos);
-            follower.hold(resetPos);
-        }else if (gamepad.dpadRightWasPressed()){
+            switch(Position_Storage.storeColor) {
+                case RED:
+                follower.setPose(resetPos);
+                follower.hold(resetPos);
+                break;
+
+                case BLUE:
+                    Pose bluePos = new Pose(141-resetPos.x(), 141-resetPos.y(), resetPos.heading() + Math.toRadians(180));
+                    follower.setPose(bluePos);
+                    follower.hold(bluePos);
+                    break;
+            }
+        } else if (gamepad.dpadRightWasPressed()) {
             offAngle = !offAngle;
-        }else if (gamepad.rightBumperWasPressed()) {// Back Waypoint
+        } else if (gamepad.rightBumperWasPressed()) {// Back Waypoint
             follower.idle();
-            if(offAngle){
-                follower.hold(rightPosOffAngle);
-            }else{
-                follower.hold(rightPos);
+            switch (Position_Storage.storeColor) {
+                case RED:
+                    if (offAngle) {
+                        follower.hold(rightPosOffAngle);
+                    } else {
+                        follower.hold(rightPos);
+                    }
+                    break;
+                case BLUE:
+                    if (offAngle) {
+                        Pose bluePos = new Pose(141 - rightPosOffAngle.x(), 141 - rightPosOffAngle.y(), rightPosOffAngle.heading() + Math.toRadians(180));
+                        follower.hold(bluePos);
+                    } else {
+                        Pose bluePos = new Pose(141 - rightPos.x(), 141 - rightPos.y(), rightPos.heading() + Math.toRadians(180));
+                        follower.hold(bluePos);
+                    }
+                    break;
             }
         } else if (gamepad.leftBumperWasPressed()) {// Front Waypoint
             follower.idle();
-            if(offAngle){
-                follower.hold(leftPosOffAngle);
-            }else{
-                follower.hold(leftPos);
+            switch(Position_Storage.storeColor) {
+                case RED:
+
+                    if (offAngle) {
+
+                        follower.hold(leftPosOffAngle);
+                    } else {
+                        follower.hold(leftPos);
+                    }
+                    break;
+
+                case BLUE:
+                    if (offAngle) {
+                        Pose bluePos = new Pose(141 - leftPosOffAngle.x(), 141 - leftPosOffAngle.y(), leftPosOffAngle.heading() + Math.toRadians(180));
+                        follower.hold(bluePos);
+                    } else {
+                        Pose bluePos = new Pose(141 - leftPos.x(), 141 - leftPos.y(), leftPos.heading() + Math.toRadians(180));
+                        follower.hold(bluePos);
+                    }
+                    break;
             }
         }
+
+
         if(offAngle) {
             telemetry.addData("Waypoint mode: ", "Off Angle");
         }else{
